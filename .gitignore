@@ -1,0 +1,19 @@
+# ── Secrets — NEVER commit these ──────────────────────────────────
+.streamlit/secrets.toml
+.env
+*.env
+
+# ── Python ────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# ── Backups / scratch ─────────────────────────────────────────────
+*.bak
+app.py.bak
+
+# ── OS cruft ──────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
