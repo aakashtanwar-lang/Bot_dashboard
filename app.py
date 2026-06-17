@@ -177,8 +177,13 @@ def _kpi_card(label: str, p1_val, p2_val, is_pct: bool = False, higher_is_bad: b
     elif higher_is_bad:
         cls   = "red" if delta > 0 else "green"
         arrow = "↑" if delta > 0 else "↓"
-        suffix = "pp" if is_pct else f" ({abs(delta / p1_val * 100):.1f}%)" if p1_val else ""
-        delta_html = f'<span class="{cls}">{arrow} {abs(delta):.1f}{suffix}</span>'
+        if is_pct:
+            suffix = "pp"
+            mag = f"{abs(delta):.1f}"
+        else:
+            suffix = f" ({abs(delta / p1_val * 100):.1f}%)" if p1_val else ""
+            mag = f"{abs(int(delta)):,}"
+        delta_html = f'<span class="{cls}">{arrow} {mag}{suffix}</span>'
     else:
         cls   = "green" if delta > 0 else "red"
         arrow = "↑" if delta > 0 else "↓"
@@ -247,6 +252,11 @@ def render_kpis(kdf: pd.DataFrame):
     with c5: _kpi_card("Chat Handover %",    _pct(p1_ctk, p1_cs), _pct(p2_ctk, p2_cs), is_pct=True, higher_is_bad=True)
     with c6: _kpi_card("IVR Handover %",     _pct(p1_itk, p1_is), _pct(p2_itk, p2_is), is_pct=True, higher_is_bad=True)
 
+    c7, c8, c9 = st.columns(3)
+    with c7: _kpi_card("Total Tickets", p1_tk,  p2_tk,  higher_is_bad=True)
+    with c8: _kpi_card("Chat Tickets",  p1_ctk, p2_ctk, higher_is_bad=True)
+    with c9: _kpi_card("IVR Tickets",   p1_itk, p2_itk, higher_is_bad=True)
+
 
 # ══════════════════════════════════════════════════════════════════
 #  COMPARISON TABLE  (clickable rows → drill-down)
@@ -264,15 +274,15 @@ def render_comparison_table(df: pd.DataFrame, name_col: str, name_label: str,
 
     display = df[[
         name_col,
-        "p1_sessions", "p1_handover_pct",
-        "p2_sessions", "p2_handover_pct",
+        "p1_sessions", "p1_tickets", "p1_handover_pct",
+        "p2_sessions", "p2_tickets", "p2_handover_pct",
         "delta_sessions", "delta_handover_pp",
     ]].copy()
 
     display.columns = [
         name_label,
-        f"Sessions  (P1)",  f"Handover%  (P1)",
-        f"Sessions  (P2)",  f"Handover%  (P2)",
+        f"Sessions  (P1)",  f"Tickets  (P1)",  f"Handover%  (P1)",
+        f"Sessions  (P2)",  f"Tickets  (P2)",  f"Handover%  (P2)",
         "Δ Sessions", "Δ Handover (pp)",
     ]
 
@@ -602,13 +612,13 @@ with tab_substage:
                 sub_event = st.dataframe(
                     all_sub_df[[
                         "sub_stage",
-                        "p1_sessions", "p1_handover_pct",
-                        "p2_sessions", "p2_handover_pct",
+                        "p1_sessions", "p1_tickets", "p1_handover_pct",
+                        "p2_sessions", "p2_tickets", "p2_handover_pct",
                         "delta_sessions", "delta_handover_pp",
                     ]].rename(columns={
                         "sub_stage": "Sub-stage",
-                        "p1_sessions": "Sessions (P1)", "p1_handover_pct": "Handover% (P1)",
-                        "p2_sessions": "Sessions (P2)", "p2_handover_pct": "Handover% (P2)",
+                        "p1_sessions": "Sessions (P1)", "p1_tickets": "Tickets (P1)", "p1_handover_pct": "Handover% (P1)",
+                        "p2_sessions": "Sessions (P2)", "p2_tickets": "Tickets (P2)", "p2_handover_pct": "Handover% (P2)",
                         "delta_sessions": "Δ Sessions", "delta_handover_pp": "Δ Handover (pp)",
                     }),
                     use_container_width=True,
@@ -705,13 +715,13 @@ with tab_lender:
                 ldr_event = st.dataframe(
                     all_ldr_df[[
                         "lender",
-                        "p1_sessions", "p1_handover_pct",
-                        "p2_sessions", "p2_handover_pct",
+                        "p1_sessions", "p1_tickets", "p1_handover_pct",
+                        "p2_sessions", "p2_tickets", "p2_handover_pct",
                         "delta_sessions", "delta_handover_pp",
                     ]].rename(columns={
                         "lender": "Lender",
-                        "p1_sessions": "Sessions (P1)", "p1_handover_pct": "Handover% (P1)",
-                        "p2_sessions": "Sessions (P2)", "p2_handover_pct": "Handover% (P2)",
+                        "p1_sessions": "Sessions (P1)", "p1_tickets": "Tickets (P1)", "p1_handover_pct": "Handover% (P1)",
+                        "p2_sessions": "Sessions (P2)", "p2_tickets": "Tickets (P2)", "p2_handover_pct": "Handover% (P2)",
                         "delta_sessions": "Δ Sessions", "delta_handover_pp": "Δ Handover (pp)",
                     }),
                     use_container_width=True,
@@ -751,13 +761,13 @@ with tab_lender:
                 ldr_sub_event = st.dataframe(
                     ldr_sub_df[[
                         "sub_stage",
-                        "p1_sessions", "p1_handover_pct",
-                        "p2_sessions", "p2_handover_pct",
+                        "p1_sessions", "p1_tickets", "p1_handover_pct",
+                        "p2_sessions", "p2_tickets", "p2_handover_pct",
                         "delta_sessions", "delta_handover_pp",
                     ]].rename(columns={
                         "sub_stage": "Sub-stage",
-                        "p1_sessions": "Sessions (P1)", "p1_handover_pct": "Handover% (P1)",
-                        "p2_sessions": "Sessions (P2)", "p2_handover_pct": "Handover% (P2)",
+                        "p1_sessions": "Sessions (P1)", "p1_tickets": "Tickets (P1)", "p1_handover_pct": "Handover% (P1)",
+                        "p2_sessions": "Sessions (P2)", "p2_tickets": "Tickets (P2)", "p2_handover_pct": "Handover% (P2)",
                         "delta_sessions": "Δ Sessions", "delta_handover_pp": "Δ Handover (pp)",
                     }),
                     use_container_width=True,
